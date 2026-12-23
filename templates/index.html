@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chapter Tutor</title>
+<link rel="stylesheet" href="/static/style.css">
+<header><a href="/" class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#195948"/><path d="M6 9Q12 8 16 12Q20 8 26 9V22Q20 21 16 25Q12 21 6 22Z M16 12V25" stroke="#fff" stroke-width="1.8" fill="none"/></svg>Chapter Tutor</a>
+<small>{{ 'Local preview' if preview else 'Groq AI' }}</small></header>
+<main>
+{% if error %}<p role="alert">{{ error }}</p>{% endif %}
+{% if not topic %}
+<h1>Ask your chapter.</h1>
+<p>Upload a PDF to get answers with page references and relevant diagrams.</p>
+<section>
+<form action="/study" enctype="multipart/form-data" method="post">
+<label for="file">Chapter PDF</label>
+<input id="file" name="file" type="file" required accept=".pdf,application/pdf">
+<small>Selectable text · Up to 20 MB and 100 pages</small>
+<button data-progress="Reading chapter…">Start studying <span>→</span></button>
+</form>
+<form class="sample" action="/study" method="post">
+<input type="hidden" name="sample" value="sound">
+<button class="link" data-progress="Reading sample…">Try the sample chapter on sound →</button>
+</form>
+</section>
+{% else %}
+<div class="row"><div><b>{{ topic.name }}</b><br><small>{{ topic.pages }} pages · {{ topic.chunks }} passages</small></div><a href="/">Change PDF</a></div>
+{% if result %}
+<article>
+<small>Your question</small>
+<h2>{{ question }}</h2>
+<section>
+<strong>{{ 'Chapter excerpt' if preview and result.grounded else 'Tutor' if preview else 'AI answer' }}</strong>
+<div class="answer">{{ result.answer }}</div>
+{% if result.image %}
+<figure><img src="{{ result.image.url }}" alt="{{ result.image.description }}"><figcaption>{{ result.image.title }}</figcaption></figure>
+{% endif %}
+{% for s in result.sources %}
+<details><summary>Source {{ loop.index }} · {% if s.diagram %}Diagram · {{ s.diagram }}{% else %}PDF page {{ s.page }}{% endif %}</summary><p>{{ s.text }}</p></details>
+{% endfor %}
+</section>
+</article>
+{% else %}
+<h1>What’s your question?</h1>
+{% endif %}
+<form action="/ask" method="post">
+<input type="hidden" name="topicId" value="{{ topic.topicId }}">
+<label for="question">{{ 'Ask another question' if result else 'Your question' }}</label>
+<textarea id="question" name="question" minlength="2" maxlength="500" required rows="3" placeholder="{{ 'How does an echo form?' if topic.name == 'Sound.pdf' else 'Ask about this chapter…' }}">{{ question if error else '' }}</textarea>
+<button data-progress="Searching chapter…">Ask tutor <span>↑</span></button>
+</form>
+{% endif %}
+<footer>{% if preview %}Preview shows matching PDF passages. Add GROQ_API_KEY to .env and restart for AI answers.{% else %}Your question and up to four chapter passages are sent to Groq. Check answers against the source pages.{% endif %}</footer>
+</main>
+<script>
+document.querySelectorAll('form').forEach(form => form.addEventListener('submit', () => {
+  const button = form.querySelector('button');
+  button.disabled = true;
+  button.textContent = button.dataset.progress;
+}));
+window.addEventListener('pageshow', event => {
+  if (event.persisted) document.querySelectorAll('button').forEach(b => {
+    b.disabled = false;
+    b.textContent = b.dataset.original;
+  });
+});
+document.querySelectorAll('button').forEach(b => b.dataset.original = b.textContent);
+</script>
+</html>
