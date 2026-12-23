@@ -2,7 +2,7 @@
 
 One FastAPI application serves the Jinja page and the JSON API. Upload a text-based chapter or click **Try the sample chapter on sound**. Ask “What is an echo and when do we hear it?” and expand the source to inspect the passage.
 
-[API examples](docs/API.md) · [Prompt and evaluation](docs/EVALUATION.md) · [Troubleshooting](#troubleshooting)
+[Watch the demo (2m 06s)](demo.mp4) · [API examples](docs/API.md) · [Prompt and evaluation](docs/EVALUATION.md) · [Troubleshooting](#troubleshooting)
 
 ## Run locally
 
